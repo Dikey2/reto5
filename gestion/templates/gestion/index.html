@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Tienda Reto 5</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .card-img-top { height: 200px; object-fit: cover; }
+        .category-img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; margin-right: 10px; }
+        .badge-destacado { position: absolute; top: 10px; right: 10px; }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Categorías</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'index' %}" class="list-group-item list-group-item-action {% if not categoria_seleccionada %}active{% endif %}">
+                        Todos los productos
+                    </a>
+                    {% for cat in categorias %}
+                    <a href="{% url 'productos_por_categoria' cat.id %}" 
+                       class="list-group-item list-group-item-action d-flex align-items-center {% if categoria_seleccionada.id == cat.id %}active{% endif %}">
+                        {% if cat.imagen %}
+                            <img src="{{ cat.imagen.url }}" class="category-img">
+                        {% endif %}
+                        {{ cat.nombre }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            
+            {% if destacados %}
+            <div class="mb-5">
+                <h3 class="text-secondary mb-3">
+                    ⭐ Ofertas {% if categoria_seleccionada %}en {{ categoria_seleccionada.nombre }}{% else %}del Momento{% endif %}
+                </h3>
+                <div class="row">
+                    {% for dest in destacados %}
+                    <div class="col-md-4">
+                        <div class="card border-warning shadow-sm">
+                            {% if dest.imagen %}
+                                <img src="{{ dest.imagen.url }}" class="card-img-top" style="height: 120px; object-fit: cover;">
+                            {% endif %}
+                            <div class="card-body p-2 text-center">
+                                <span class="badge bg-danger mb-1">DESTACADO</span>
+                                <h6 class="card-title mb-1">{{ dest.nombre }}</h6>
+                                <p class="text-success fw-bold mb-0">S/ {{ dest.precio }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <h2 class="mb-4">
+                {% if categoria_seleccionada %}
+                    {{ categoria_seleccionada.nombre }}
+                {% else %}
+                    Catálogo de Productos
+                {% endif %}
+            </h2>
+
+            <div class="row">
+                {% for prod in productos %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        {% if prod.imagen %}
+                            <img src="{{ prod.imagen.url }}" class="card-img-top" alt="{{ prod.nombre }}">
+                        {% else %}
+                            <img src="https://via.placeholder.com/300x200?text=Sin+Imagen" class="card-img-top">
+                        {% endif %}
+
+                        <div class="card-body">
+                            <h5 class="card-title">{{ prod.nombre }}</h5>
+                            <p class="card-text text-primary fs-4 fw-bold">S/ {{ prod.precio }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge {% if prod.stock > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                    Stock: {{ prod.stock }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">No se encontraron productos en esta sección.</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

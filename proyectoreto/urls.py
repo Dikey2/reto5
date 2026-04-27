@@ -15,8 +15,15 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
+from django.conf import settings # IMPORTAR SETTINGS
+from django.conf.urls.static import static # IMPORTAR STATIC
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-]
+    path('tienda/', include('gestion.urls')),
+] 
+
+# Solo en modo desarrollo (tu laptop), sirve los archivos media así:
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
